@@ -1,0 +1,66 @@
+@import "tailwindcss";
+
+/* الألوان من ختم المجلس (الأخضر وأصفر الخريطة) ومن حبر النسّاخ الأحمر في ضبط المخطوطات */
+@theme inline {
+  --color-ink: #13231b;
+  --color-soft: #506158;
+  --color-paper: #ffffff;
+  --color-mist: #f1f5f0;
+  --color-line: #d5dfd6;
+  --color-forest: #07331f;
+  --color-leaf: #0b6238;
+  --color-leaf-dark: #084a2a;
+  --color-sun: #f0c244;
+  --color-rubric: #b3261e;
+  --font-sans: var(--font-plex), system-ui, sans-serif;
+  --font-serif: var(--font-amiri), "Traditional Arabic", serif;
+  --font-africa: var(--font-ruwudu), var(--font-amiri), serif;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; scroll-padding-top: 6rem; }
+  body { @apply bg-paper text-ink font-sans antialiased; line-height: 1.75; }
+  h1, h2, h3 { text-wrap: balance; }
+  :focus-visible { outline: 3px solid var(--color-sun); outline-offset: 2px; box-shadow: 0 0 0 2px var(--color-forest); border-radius: 2px; }
+  ::selection { background: var(--color-sun); color: var(--color-forest); }
+  button, summary { cursor: pointer; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, ::before, ::after { animation: none !important; transition: none !important; }
+  }
+}
+
+@utility wrap { width: min(100% - 2.5rem, 76rem); margin-inline: auto; }
+@utility link { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .3em; color: var(--color-leaf); &:hover { text-decoration-thickness: 2px; } }
+@utility btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 2.75rem; padding: .4rem 1.25rem; border-radius: 3px;
+  font-weight: 600; background: var(--color-leaf); color: #fff; transition: background-color .15s;
+  &:hover { background: var(--color-leaf-dark); } &:disabled { opacity: .55; cursor: default; }
+}
+@utility btn-quiet { background: transparent; color: var(--color-leaf); box-shadow: inset 0 0 0 1px var(--color-line); &:hover { background: var(--color-mist); } }
+@utility field {
+  width: 100%; min-height: 2.75rem; padding: .5rem .85rem; border: 1px solid #9fb0a4; border-radius: 3px; background: #fff; color: var(--color-ink);
+  &::placeholder { color: #66766c; }
+}
+
+/* الضبط الملوّن: الحروف بلون والتشكيل بلون آخر كما في المصاحف والمخطوطات */
+.harakat { position: relative; display: inline-block; color: var(--marks, var(--color-rubric)); }
+.harakat::before { content: attr(data-letters) / ""; position: absolute; inset: 0; color: var(--letters, var(--color-ink)); -webkit-text-stroke: .012em var(--letters, var(--color-ink)); }
+
+/* نص المقال */
+.prose-ar { font-family: var(--font-serif); font-size: 1.3rem; line-height: 2.05; overflow-wrap: anywhere; }
+.prose-ar > * + * { margin-top: 1.1em; }
+.prose-ar h2, .prose-ar h3, .prose-ar h4 { font-weight: 700; color: var(--color-leaf-dark); line-height: 1.6; margin-top: 1.7em; }
+.prose-ar h2 { font-size: 1.6rem; } .prose-ar h3 { font-size: 1.4rem; } .prose-ar h4 { font-size: 1.3rem; }
+.prose-ar a { color: var(--color-leaf); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .3em; }
+.prose-ar ul, .prose-ar ol { padding-inline-start: 1.6rem; } .prose-ar ul { list-style: disc; } .prose-ar ol { list-style: decimal; }
+.prose-ar li::marker { color: var(--color-rubric); } .prose-ar li + li { margin-top: .35em; }
+.prose-ar blockquote { padding-inline-start: 1.25rem; box-shadow: inset -2px 0 var(--color-sun); color: var(--color-soft); }
+.prose-ar img { max-width: 100%; height: auto; margin-inline: auto; border-radius: 3px; }
+.prose-ar iframe { width: 100%; aspect-ratio: 16/9; border: 0; } .prose-ar iframe[src*="soundcloud"] { aspect-ratio: auto; height: 166px; }
+.prose-ar table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; font-size: 1.05rem; line-height: 1.7; }
+.prose-ar td, .prose-ar th { border: 1px solid var(--color-line); padding: .4rem .7rem; vertical-align: top; }
+.prose-ar sup { font-size: .65em; line-height: 0; }
+.prose-ar hr { border-color: var(--color-line); }
+
+@media print { .no-print { display: none !important; } .prose-ar { font-size: 13pt; line-height: 1.8; } }
