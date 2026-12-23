@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { LOCAL_DIR } from "@/lib/storage";
 
 const MIME: Record<string, string> = { webp: "image/webp", pdf: "application/pdf", mp3: "audio/mpeg" };
-/** يخدم الملفات المرفوعة محلياً (حين لا يُستعمل Supabase Storage) */
+/** يخدم الملفات المرفوعة محلياً (حين لا يُستعمل Vercel Blob) */
 export async function GET(_: Request, { params }: { params: Promise<{ path: string[] }> }) {
   const m = (await params).path.join("/").match(/^\d{4}-\d\d\/[\w-]+\.(webp|pdf|mp3)$/);
   if (!m) return new Response("Not found", { status: 404 });

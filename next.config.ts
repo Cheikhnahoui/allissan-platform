@@ -30,7 +30,7 @@ const config: NextConfig = {
   turbopack: { root: import.meta.dirname },
   experimental: { agentUpgrade: false, serverActions: { bodySizeLimit: "2mb" } },
   serverExternalPackages: ["sharp", "postgres"],
-  images: { remotePatterns: [{ protocol: "https", hostname: "*.supabase.co" }], localPatterns: [{ pathname: "/**" }], minimumCacheTTL: 2678400 },
+  images: { remotePatterns: [{ protocol: "https", hostname: "*.public.blob.vercel-storage.com" }], localPatterns: [{ pathname: "/**" }], minimumCacheTTL: 2678400 },
   async redirects() {
     return Object.entries(OLD_PATHS).map(([from, destination]) => ({ source: "/" + from.split("/").map(encodeURIComponent).join("/"), destination, permanent: true }));
   },

@@ -2,13 +2,14 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { mkdir, unlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { del, put } from "@vercel/blob";
 import sharp from "sharp";
 
 export const LOCAL_DIR = join(process.cwd(), "storage");
 export const MAX_UPLOAD = process.env.VERCEL ? 4 * 1024 * 1024 : 50 * 1024 * 1024;
-const { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY: KEY, SUPABASE_BUCKET: BUCKET = "media" } = process.env;
-const remote = !!(SUPABASE_URL && KEY);
-const publicPrefix = `${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/`;
+/** يضيف Vercel أحد المتغيرين تلقائياً عند ربط مخزن Blob بالمشروع */
+const remote = !!(process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID);
+const isBlob = (url: string) => URL.canParse(url) && new URL(url).hostname.endsWith(".public.blob.vercel-storage.com");
 
 export class UploadError extends Error {}
 type Prepared = { data: Buffer; ext: string; mime: string; width?: number; height?: number };
@@ -32,13 +33,14 @@ export async function saveUpload(file: File) {
   const name = `${new Date().toISOString().slice(0, 7)}/${randomUUID()}.${p.ext}`;
   let url: string;
   if (remote) {
-    const r = await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${name}`, {
-      method: "POST", headers: { Authorization: `Bearer ${KEY}`, apikey: KEY!, "Content-Type": p.mime, "Cache-Control": "max-age=31536000" }, body: new Uint8Array(p.data),
-    });
-    if (!r.ok) throw new UploadError(`تعذر الحفظ في Supabase Storage (${r.status}). تأكد من وجود الحاوية «${BUCKET}».`);
-    url = publicPrefix + name;
+    try {
+      ({ url } = await put(`media/${name}`, p.data, { access: "public", contentType: p.mime, addRandomSuffix: false, cacheControlMaxAge: 31536000 }));
+    } catch (e) {
+      console.error(e);
+      throw new UploadError("تعذر الحفظ في Vercel Blob. تأكد من أن المخزن عام ومربوط بالمشروع.");
+    }
   } else {
-    if (process.env.VERCEL) throw new UploadError("التخزين غير مهيأ. عرّف SUPABASE_URL وSUPABASE_SERVICE_ROLE_KEY في إعدادات Vercel.");
+    if (process.env.VERCEL) throw new UploadError("التخزين غير مهيأ. اربط مخزن Blob بالمشروع من تبويب Storage في Vercel ثم أعد النشر.");
     const path = join(LOCAL_DIR, name);
     await mkdir(join(path, ".."), { recursive: true });
     await writeFile(path, p.data);
@@ -49,7 +51,6 @@ export async function saveUpload(file: File) {
 
 /** ملفات /media/legacy جزء من المستودع فلا تُحذف من القرص */
 export async function removeFile(url: string) {
-  if (remote && url.startsWith(publicPrefix))
-    await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${url.slice(publicPrefix.length)}`, { method: "DELETE", headers: { Authorization: `Bearer ${KEY}`, apikey: KEY! } });
+  if (isBlob(url)) { if (remote) await del(url); }
   else if (/^\/uploads\/\d{4}-\d\d\/[\w-]+\.\w+$/.test(url)) await unlink(join(LOCAL_DIR, url.slice("/uploads/".length))).catch(() => {});
 }

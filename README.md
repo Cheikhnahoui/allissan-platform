@@ -47,8 +47,8 @@ npm run dev
 ### 1. Supabase
 
 1. أنشئ مشروعاً، ثم انسخ من **Connect** رابط **Transaction pooler** (المنفذ 6543).
-2. في **Storage** أنشئ حاوية عامة (Public bucket) باسم `media`.
-3. من إعدادات المشروع انسخ `Project URL` ومفتاح `service_role`. هذا المفتاح سري ولا يوضع في المتصفح ولا في المستودع.
+
+قاعدة البيانات وحدها على Supabase، أما الملفات المرفوعة فعلى Vercel Blob، فلا حاجة إلى مفاتيح Supabase.
 
 ### 2. تجهيز القاعدة من جهازك
 
@@ -81,9 +81,8 @@ git push -u origin main
 |---|---|
 | `DATABASE_URL` | رابط Transaction pooler |
 | `NEXT_PUBLIC_SITE_URL` | `https://allissan.org` بلا شرطة أخيرة |
-| `SUPABASE_URL` | رابط المشروع |
-| `SUPABASE_SERVICE_ROLE_KEY` | المفتاح السري |
-| `SUPABASE_BUCKET` | `media` |
+
+ثم من تبويب **Storage** في المشروع أنشئ مخزن **Blob** بوصول عام (Public) واربطه بالمشروع، وأعد النشر. يضيف Vercel متغيراته (`BLOB_READ_WRITE_TOKEN` أو `BLOB_STORE_ID`) تلقائياً.
 
 لا تضع متغيرات `ADMIN_*` على Vercel. بعد نجاح النشر أضف النطاق من **Domains**، ولا تحوّل نطاق الموقع الحالي إلا بعد مراجعة النسخة الجديدة.
 
@@ -105,7 +104,7 @@ git push -u origin main
 
 - `npm run db:backup` يحفظ الجداول كلها مع الحسابات. الملف يحوي بصمات كلمات المرور، فاحفظه في مكان آمن.
 - زر التنزيل في اللوحة يحفظ المحتوى دون الحسابات.
-- النسخة لا تشمل **الملفات** المرفوعة. انسخ مجلد `storage` محلياً، أو حاوية Supabase في الإنتاج.
+- النسخة لا تشمل **الملفات** المرفوعة. انسخ مجلد `storage` محلياً، أو مخزن Vercel Blob في الإنتاج.
 - للاستعادة: `npm run db:restore -- backups/الملف.json --yes`.
 
 ## البنية
