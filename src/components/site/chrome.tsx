@@ -1,4 +1,4 @@
-import { Mail, MapPin, Phone, Rss, Search } from "lucide-react";
+import { Mail, MapPin, Phone, Search } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { COUNCIL_PAGES, SECTIONS } from "@/lib/constants";
@@ -16,7 +16,6 @@ function Social({ s }: { s: { facebook: string; youtube: string } }) {
     <div className="flex">
       {s.facebook && <a className={cls} href={s.facebook} target="_blank" rel="noopener noreferrer" aria-label="صفحة المجلس على فيسبوك"><FacebookIcon /></a>}
       {s.youtube && <a className={cls} href={s.youtube} target="_blank" rel="noopener noreferrer" aria-label="قناة المجلس على يوتيوب"><YoutubeIcon /></a>}
-      <a className={cls} href="/rss.xml" aria-label="خلاصات RSS"><Rss aria-hidden size={18} /></a>
     </div>
   );
 }
