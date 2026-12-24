@@ -1,5 +1,5 @@
 "use client";
-import { ChevronDown, Menu, Search, X } from "lucide-react";
+import { BookOpen, ChevronDown, House, Menu, Newspaper, PenLine, Search, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -31,6 +31,23 @@ export function DesktopNav({ items }: { items: NavItem[] }) {
             )}
           </li>
         ))}
+      </ul>
+    </nav>
+  );
+}
+
+const TABS = [["الرئيسية", "/", House], ["الأخبار", "/news", Newspaper], ["المقالات", "/articles", PenLine], ["المكتبة", "/library", BookOpen], ["البحث", "/search", Search]] as const;
+
+/** شريط سفلي ثابت في الهاتف واللوح: أكثر الأقسام طلباً في متناول الإبهام */
+export function TabBar() {
+  const path = decodeURIComponent(usePathname());
+  return (
+    <nav aria-label="تنقل سريع" className="tabbar no-print fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
+      <ul className="mx-auto grid max-w-lg grid-cols-5">
+        {TABS.map(([name, href, Icon]) => {
+          const on = path === href || (href !== "/" && path.startsWith(href + "/"));
+          return <li key={href}><Link href={href} aria-current={on ? "page" : undefined} className={`flex h-15 flex-col items-center justify-center text-[.8rem] leading-5 ${on ? "font-bold text-leaf" : "text-soft"}`}><span className={`grid h-7 w-12 place-items-center rounded-full ${on ? "bg-sun text-forest" : ""}`}><Icon aria-hidden size={20} /></span>{name}</Link></li>;
+        })}
       </ul>
     </nav>
   );

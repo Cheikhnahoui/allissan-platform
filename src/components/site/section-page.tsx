@@ -14,14 +14,14 @@ export async function SectionPage({ section }: { section: SectionKey }) {
   return (
     <>
       <PageHead title={SECTIONS[section].name} crumbs={[{ name: SECTIONS[section].name }]}>{SECTIONS[section].description}</PageHead>
-      <nav aria-label="فروع القسم" className="border-b border-line"><ul className="wrap flex flex-wrap gap-x-8 py-2">{mine.map((c) => <li key={c.id}><Link href={`/${c.slug}`} className="flex min-h-12 items-center gap-2 font-semibold hover:text-leaf">{c.name}{!!counts.get(c.slug) && <span className="text-sm font-normal text-soft">{counts.get(c.slug)}</span>}</Link></li>)}</ul></nav>
+      <nav aria-label="فروع القسم" className="border-b border-line"><ul className="wrap flex gap-x-7 overflow-x-auto py-1 whitespace-nowrap [scrollbar-width:none] sm:flex-wrap sm:gap-x-8 sm:py-2">{mine.map((c) => <li key={c.id}><Link href={`/${c.slug}`} className="flex min-h-12 items-center gap-2 font-semibold hover:text-leaf">{c.name}{!!counts.get(c.slug) && <span className="text-sm font-normal text-soft">{counts.get(c.slug)}</span>}</Link></li>)}</ul></nav>
       {mine.map((c, i) => (lists[i].length > 0 || c.slug === "letters") && (
-        <section key={c.id} className={`py-14 lg:py-20 ${i % 2 ? "bg-mist" : ""}`}>
+        <section key={c.id} className={`band ${i % 2 ? "bg-mist" : ""}`}>
           <div className="wrap">
             <SectionHead title={c.name} href={`/${c.slug}`} more={lists[i].length < 3 ? "فتح القسم" : `عرض ${countItems(counts.get(c.slug) ?? 0)}`}>{c.description}</SectionHead>
             {c.kind === "text" && section !== "activities" ? <div className="max-w-4xl">{lists[i].map((p) => <Row key={p.id} post={p} />)}</div>
               : c.slug === "letters" ? <Link href="/letters" className="font-africa block text-5xl leading-[2] text-leaf md:text-7xl md:leading-[2]" aria-label="افتح معرض الحرف">أ ب ج د هـ و ز</Link>
-                : <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">{lists[i].map((p) => <Card key={p.id} post={p} />)}</div>}
+                : <div className="grid gap-6 sm:grid-cols-2 sm:gap-8 lg:grid-cols-3">{lists[i].map((p) => <Card key={p.id} post={p} />)}</div>}
           </div>
         </section>
       ))}

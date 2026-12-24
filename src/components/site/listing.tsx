@@ -27,20 +27,20 @@ export async function CategoryListing({ slug, searchParams }: { slug: string; se
   return (
     <>
       <PageHead title={cat.name} crumbs={[...(section ? [{ name: section.name, href: section.path }] : []), { name: cat.name }]}>{cat.description}</PageHead>
-      <div className="wrap py-10 lg:py-14">
+      <div className="wrap py-6 lg:py-14">
         {(filtered || total > 6) && (
-          <form className="mb-10 flex flex-wrap items-end gap-3" role="search">
-            <label className="min-w-52 grow sm:max-w-sm"><span className="mb-1 block text-sm font-semibold">بحث في {cat.name}</span><input type="search" name="q" defaultValue={q} className="field" /></label>
-            {years.length > 1 && <label><span className="mb-1 block text-sm font-semibold">السنة</span><select name="year" defaultValue={year ?? ""} className="field min-w-28"><option value="">الكل</option>{years.map((y) => <option key={y}>{y}</option>)}</select></label>}
-            {tags.length > 1 && <label><span className="mb-1 block text-sm font-semibold">الموضوع</span><select name="tag" defaultValue={tag} className="field min-w-44"><option value="">كل المواضيع</option>{tags.map((t) => <option key={t.slug} value={t.slug}>{t.name} ({t.n})</option>)}</select></label>}
-            <button className="btn">تصفية</button>
-            {filtered && <Link href={`/${slug}`} className="btn btn-quiet">إلغاء التصفية</Link>}
+          <form className="mb-6 grid grid-cols-2 items-end gap-3 sm:mb-10 sm:flex sm:flex-wrap" role="search">
+            <label className="col-span-2 min-w-52 grow sm:max-w-sm"><span className="mb-1 block text-sm font-semibold">بحث في {cat.name}</span><input type="search" name="q" defaultValue={q} className="field" /></label>
+            {years.length > 1 && <label><span className="mb-1 block text-sm font-semibold">السنة</span><select name="year" defaultValue={year ?? ""} className="field sm:min-w-28"><option value="">الكل</option>{years.map((y) => <option key={y}>{y}</option>)}</select></label>}
+            {tags.length > 1 && <label><span className="mb-1 block text-sm font-semibold">الموضوع</span><select name="tag" defaultValue={tag} className="field sm:min-w-44"><option value="">كل المواضيع</option>{tags.map((t) => <option key={t.slug} value={t.slug}>{t.name} ({t.n})</option>)}</select></label>}
+            <button className="btn max-sm:col-span-2">تصفية</button>
+            {filtered && <Link href={`/${slug}`} className="btn btn-quiet max-sm:col-span-2">إلغاء التصفية</Link>}
           </form>
         )}
-        <h2 className="mb-6 text-soft">{countItems(total)}{filtered && " مطابقة"}</h2>
+        <h2 className="mb-4 text-soft sm:mb-6">{countItems(total)}{filtered && " مطابقة"}</h2>
         {items.length === 0 ? <Empty>{filtered ? "لم نجد مادة تطابق هذه الاختيارات. جرّب كلمة أقصر أو ألغِ التصفية." : "لم تُنشر مواد في هذا القسم بعد."}</Empty>
           : text ? <div className="max-w-4xl">{items.map((p) => <Row key={p.id} post={p} />)}</div>
-            : <div className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">{items.map((p) => <Card key={p.id} post={p} />)}</div>}
+            : <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2 sm:gap-y-12 lg:grid-cols-3">{items.map((p, i) => <Card key={p.id} post={p} {...(i === 0 && { big: true })} />)}</div>}
         <Pagination page={page} total={total} size={PAGE_SIZE} href={(n) => qs(`/${slug}`, { q, year, tag, page: n })} />
       </div>
     </>

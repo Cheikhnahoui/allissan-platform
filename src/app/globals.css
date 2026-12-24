@@ -21,6 +21,9 @@
   html { scroll-behavior: smooth; scroll-padding-top: 6rem; }
   body { @apply bg-paper text-ink font-sans antialiased; line-height: 1.75; }
   h1, h2, h3 { text-wrap: balance; }
+  .grid > * { min-width: 0; }
+  /* مكان شريط التنقل السفلي في الهاتف */
+  @media screen and (width < 64rem) { body:has(.tabbar) { padding-bottom: calc(3.75rem + env(safe-area-inset-bottom)); } }
   :focus-visible { outline: 3px solid var(--color-sun); outline-offset: 2px; box-shadow: 0 0 0 2px var(--color-forest); border-radius: 2px; }
   ::selection { background: var(--color-sun); color: var(--color-forest); }
   button, summary { cursor: pointer; }
@@ -30,7 +33,15 @@
   }
 }
 
-@utility wrap { width: min(100% - 2.5rem, 76rem); margin-inline: auto; }
+@utility wrap { width: min(100% - 2.25rem, 80rem); margin-inline: auto; }
+@utility band { padding-block: clamp(2.5rem, 6vw, 5.5rem); }
+/* صف يُسحب بالإصبع في الهاتف، ويصير شبكة أو قائمة في الشاشات الأوسع */
+@utility rail {
+  @media (width < 40rem) {
+    display: flex; gap: .85rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: -1.125rem; padding-inline: 1.125rem; scroll-padding-inline: 1.125rem;
+    & > * { flex: none; width: 78%; scroll-snap-align: start; }
+  }
+}
 @utility link { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .3em; color: var(--color-leaf); &:hover { text-decoration-thickness: 2px; } }
 @utility btn {
   display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 2.75rem; padding: .4rem 1.25rem; border-radius: 3px;
@@ -48,7 +59,7 @@
 .harakat::before { content: attr(data-letters) / ""; position: absolute; inset: 0; color: var(--letters, var(--color-ink)); -webkit-text-stroke: .012em var(--letters, var(--color-ink)); }
 
 /* نص المقال */
-.prose-ar { font-family: var(--font-serif); font-size: 1.3rem; line-height: 2.05; overflow-wrap: anywhere; }
+.prose-ar { font-family: var(--font-serif); font-size: clamp(1.2rem, 1.1rem + .4vw, 1.35rem); line-height: 2; overflow-wrap: anywhere; }
 .prose-ar > * + * { margin-top: 1.1em; }
 .prose-ar h2, .prose-ar h3, .prose-ar h4 { font-weight: 700; color: var(--color-leaf-dark); line-height: 1.6; margin-top: 1.7em; }
 .prose-ar h2 { font-size: 1.6rem; } .prose-ar h3 { font-size: 1.4rem; } .prose-ar h4 { font-size: 1.3rem; }

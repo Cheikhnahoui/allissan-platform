@@ -43,10 +43,10 @@ export default async function PostPage({ params }: Props) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
       <article className="pb-16">
-        <header className="mx-auto max-w-4xl px-5 pt-8 pb-8 md:pt-12">
+        <header className="mx-auto max-w-4xl px-5 pt-5 pb-5 md:pt-12 md:pb-8">
           <Crumbs items={[...(section ? [{ name: section.name, href: section.path }] : []), { name: p.categoryName, href: `/${p.category}` }]} />
-          <h1 className="mt-5 font-serif text-4xl leading-[1.55] font-bold md:text-5xl md:leading-[1.5]">{p.title}</h1>
-          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-1 text-soft">
+          <h1 className="mt-3 font-serif text-3xl leading-[1.6] font-bold md:mt-5 md:text-5xl md:leading-[1.5]">{p.title}</h1>
+          <div className="mt-3 flex flex-wrap items-center md:mt-5 gap-x-5 gap-y-1 text-soft">
             {p.author && <span className="text-lg font-bold text-ink">{p.author}</span>}
             <DateText date={p.publishedAt} />
             {long && <span>قراءة {countNoun(readingMinutes(p.body), ["دقيقة", "دقيقتين", "دقائق", "دقيقة"])}</span>}
@@ -55,11 +55,11 @@ export default async function PostPage({ params }: Props) {
         <div className="mx-auto max-w-4xl px-5">
           {video ? <VideoPlayer id={video} title={p.title} cover={p.coverUrl} />
             : p.coverUrl && p.kind !== "gallery" && !p.body.includes(p.coverUrl) && (
-              <a href={p.coverUrl} aria-label="عرض الصورة بحجمها الكامل">{/* بالمقاس الأصلي: كثير من صور الأرشيف صغير ويفسده التكبير */}<img src={p.coverUrl} alt="" fetchPriority="high" className="mx-auto max-h-[34rem] max-w-full rounded-[3px]" /></a>
+              <a href={p.coverUrl} className="block max-sm:-mx-5" aria-label="عرض الصورة بحجمها الكامل">{/* بالمقاس الأصلي: كثير من صور الأرشيف صغير ويفسده التكبير */}<img src={p.coverUrl} alt="" fetchPriority="high" className="mx-auto max-h-[34rem] max-w-full sm:rounded-[3px]" /></a>
             )}
         </div>
         <div className="mx-auto max-w-[44rem] px-5">
-          {p.body && <div className="prose-ar mt-10" dangerouslySetInnerHTML={{ __html: p.body }} />}
+          {p.body && <div className="prose-ar mt-6 md:mt-10" dangerouslySetInnerHTML={{ __html: p.body }} />}
           {(p.documentUrl || p.audioUrl) && (
             <p className="mt-10 flex flex-wrap gap-3">
               {p.documentUrl && <a className="btn" href={p.documentUrl} target="_blank" rel="noopener noreferrer"><Download aria-hidden size={18} />فتح الوثيقة</a>}
@@ -80,7 +80,7 @@ export default async function PostPage({ params }: Props) {
           )}
         </footer>
       </article>
-      {related.length > 0 && <aside className="no-print bg-mist py-16"><div className="wrap"><SectionHead title="مواد ذات صلة" /><div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">{related.map((r) => <Card key={r.id} post={r} showCategory />)}</div></div></aside>}
+      {related.length > 0 && <aside className="no-print band bg-mist"><div className="wrap"><SectionHead title="مواد ذات صلة" /><div className="grid gap-6 sm:grid-cols-2 sm:gap-8 lg:grid-cols-3">{related.map((r) => <Card key={r.id} post={r} showCategory />)}</div></div></aside>}
     </>
   );
 }

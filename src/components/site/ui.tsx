@@ -16,9 +16,9 @@ export function DateText({ date, className = "" }: { date: Date; className?: str
 
 export function SectionHead({ title, href, more = "عرض الكل", children }: { title: string; href?: string; more?: string; children?: ReactNode }) {
   return (
-    <div className="mb-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+    <div className="mb-5 flex flex-wrap items-end md:mb-8 justify-between gap-x-6 gap-y-2">
       <div>
-        <h2 className="font-serif text-4xl leading-snug font-bold md:text-5xl md:leading-snug">{title}</h2>
+        <h2 className="font-serif text-3xl leading-snug font-bold md:text-[2.75rem] md:leading-snug">{title}</h2>
         {children && <p className="mt-1 max-w-2xl opacity-80">{children}</p>}
       </div>
       {href && <Link href={href} className="group inline-flex min-h-11 items-center gap-2 font-semibold underline-offset-8 hover:underline">{more}<ArrowLeft aria-hidden size={18} className="transition-transform group-hover:-translate-x-1" /></Link>}
@@ -50,22 +50,34 @@ export function Meta({ post, showCategory = false }: { post: PostCard; showCateg
   );
 }
 
-/** بطاقة بصورة: للأخبار والمرئيات والألبومات */
-export function Card({ post, sizes = "(min-width:1024px) 24rem, (min-width:640px) 45vw, 92vw", showCategory }: { post: PostCard; sizes?: string; showCategory?: boolean }) {
+/** بطاقة بصورة فوق النص. في الهاتف تصير سطراً بصورة صغيرة، إلا ألبومات الصور والبطاقة البارزة (big) */
+export function Card({ post, sizes = "(min-width:1024px) 25rem, (min-width:640px) 45vw, 92vw", showCategory, big = post.kind === "gallery" }: { post: PostCard; sizes?: string; showCategory?: boolean; big?: boolean }) {
   return (
-    <article className="group relative">
-      <Thumb post={post} sizes={sizes} className="aspect-[16/10]" />
-      <h3 className="mt-4 font-serif text-xl leading-relaxed font-bold"><Link href={postHref(post)} className="after:absolute after:inset-0 group-hover:underline decoration-1 underline-offset-8">{post.title}</Link></h3>
-      <div className="mt-1"><Meta post={post} showCategory={showCategory} /></div>
+    <article className={`group relative ${big ? "" : "max-sm:grid max-sm:grid-cols-[7.5rem_1fr] max-sm:items-start max-sm:gap-4"}`}>
+      <Thumb post={post} sizes={sizes} className={big ? "aspect-[16/10]" : "aspect-[4/3] sm:aspect-[16/10]"} />
+      <div className={big ? "mt-3 sm:mt-4" : "sm:mt-4"}>
+        <h3 className={`font-serif leading-relaxed font-bold sm:text-xl ${big ? "text-xl" : "text-lg max-sm:leading-[1.65]"}`}><Link href={postHref(post)} className={`after:absolute after:inset-0 group-hover:underline decoration-1 underline-offset-8 ${big ? "" : "max-sm:line-clamp-3"}`}>{post.title}</Link></h3>
+        <div className="mt-1"><Meta post={post} showCategory={showCategory} /></div>
+      </div>
     </article>
+  );
+}
+
+/** سطر بصورة صغيرة في كل المقاسات: للقوائم الجانبية */
+export function Compact({ post, className = "" }: { post: PostCard; className?: string }) {
+  return (
+    <li className={`group relative grid grid-cols-[7.5rem_1fr] items-start gap-4 py-4 sm:grid-cols-[9.5rem_1fr] sm:gap-5 ${className}`}>
+      <Thumb post={post} sizes="9.5rem" className="aspect-[4/3]" />
+      <div><h3 className="font-serif text-lg leading-[1.65] font-bold sm:text-xl sm:leading-[1.65]"><Link href={postHref(post)} className="line-clamp-3 after:absolute after:inset-0 group-hover:underline decoration-1 underline-offset-8">{post.title}</Link></h3><DateText date={post.publishedAt} className="text-sm opacity-80" /></div>
+    </li>
   );
 }
 
 /** سطر نصي: للمقالات ونتائج البحث */
 export function Row({ post, showCategory, excerpt = true, level: H = "h3" }: { post: PostCard; showCategory?: boolean; excerpt?: boolean; level?: "h2" | "h3" }) {
   return (
-    <article className="group relative border-t border-line py-6">
-      <H className="font-serif text-2xl leading-relaxed font-bold"><Link href={postHref(post)} className="after:absolute after:inset-0 group-hover:underline decoration-1 underline-offset-8">{post.title}</Link></H>
+    <article className="group relative border-t border-line py-4 sm:py-6">
+      <H className="font-serif text-xl leading-relaxed font-bold sm:text-2xl sm:leading-relaxed"><Link href={postHref(post)} className="after:absolute after:inset-0 group-hover:underline decoration-1 underline-offset-8">{post.title}</Link></H>
       {excerpt && post.excerpt && <p className="mt-1 line-clamp-2 max-w-[70ch] text-soft">{post.excerpt}</p>}
       <div className="mt-2"><Meta post={post} showCategory={showCategory} /></div>
     </article>
@@ -76,10 +88,10 @@ export type Crumb = { name: string; href?: string };
 export function PageHead({ title, crumbs, children }: { title: string; crumbs: Crumb[]; children?: ReactNode }) {
   return (
     <header className="bg-forest text-white">
-      <div className="wrap py-10 md:py-14">
+      <div className="wrap py-6 md:py-12">
         <Crumbs items={crumbs} />
-        <h1 className="mt-3 font-serif text-5xl leading-tight font-bold md:text-6xl md:leading-tight">{title}</h1>
-        {children && <div className="mt-3 max-w-2xl text-lg text-white/85">{children}</div>}
+        <h1 className="mt-2 font-serif text-4xl leading-snug font-bold md:text-6xl md:leading-tight">{title}</h1>
+        {children && <div className="mt-2 max-w-2xl text-white/85 md:text-lg">{children}</div>}
       </div>
     </header>
   );

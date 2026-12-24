@@ -5,7 +5,7 @@ import { COUNCIL_PAGES, SECTIONS } from "@/lib/constants";
 import { getNav } from "@/lib/nav";
 import { getPage, getSettings } from "@/lib/queries";
 import { FacebookIcon, YoutubeIcon } from "./icons";
-import { DesktopNav, MobileNav } from "./nav";
+import { DesktopNav, MobileNav, TabBar } from "./nav";
 import { Today } from "./today";
 
 const list = (s: string) => s.split("/").map((x) => x.trim()).filter(Boolean);
@@ -24,7 +24,7 @@ export async function Header() {
   const [nav, s] = await Promise.all([getNav(), getSettings()]);
   return (
     <>
-      <div className="no-print bg-forest text-sm text-white">
+      <div className="no-print hidden bg-forest text-sm text-white lg:block">
         <div className="wrap flex min-h-11 items-center justify-between gap-4">
           <Today />
           <div className="flex items-center gap-4">
@@ -34,31 +34,32 @@ export async function Header() {
         </div>
       </div>
       <header className="no-print sticky top-0 z-30 border-b border-line bg-white">
-        <div className="wrap flex min-h-20 items-center justify-between gap-3">
+        <div className="wrap flex min-h-16 items-center lg:min-h-20 justify-between gap-3">
           <Link href="/" className="flex shrink-0 items-center gap-3">
-            <Image src="/brand/logo.png" alt="" width={58} height={58} priority />
-            <span className="font-serif leading-tight font-bold"><span className="block text-xl xl:text-2xl">مجلس اللسان العربي</span><span className="text-base font-normal text-soft">بموريتانيا</span></span>
+            <Image src="/brand/logo.png" alt="" width={58} height={58} priority className="size-11 lg:size-[58px]" />
+            <span className="font-serif leading-tight font-bold"><span className="block text-lg lg:text-xl xl:text-2xl">مجلس اللسان العربي</span><span className="text-sm font-normal text-soft lg:text-base">بموريتانيا</span></span>
           </Link>
           <DesktopNav items={nav} />
           <div className="flex items-center">
-            <Link href="/search" aria-label="البحث في الموقع" className="grid size-12 place-items-center rounded-full hover:bg-mist"><Search aria-hidden size={21} /></Link>
+            <Link href="/search" aria-label="البحث في الموقع" className="hidden size-12 place-items-center rounded-full hover:bg-mist lg:grid"><Search aria-hidden size={21} /></Link>
             <MobileNav items={nav} />
           </div>
         </div>
       </header>
+      <TabBar />
     </>
   );
 }
 
 export async function Footer() {
   const [nav, s, terms] = await Promise.all([getNav(), getSettings(), getPage("publishing-terms")]);
-  const col = (title: string, items: { name: string; href: string }[]) => (
-    <nav aria-label={title}><h2 className="mb-3 font-bold text-sun">{title}</h2><ul>{items.map((i) => <li key={i.href}><Link className="inline-block py-1 underline-offset-4 hover:underline" href={i.href}>{i.name}</Link></li>)}</ul></nav>
+  const col = (title: string, items: { name: string; href: string }[], wide = false) => (
+    <nav aria-label={title} className={wide ? "max-lg:col-span-2" : ""}><h2 className="mb-3 font-bold text-sun">{title}</h2><ul className={wide ? "gap-6 max-lg:columns-2" : ""}>{items.map((i) => <li key={i.href}><Link className="inline-block py-1 underline-offset-4 hover:underline" href={i.href}>{i.name}</Link></li>)}</ul></nav>
   );
   return (
     <footer className="no-print bg-forest text-white">
-      <div className="wrap grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.7fr_1fr_1fr_1fr]">
-        <div>
+      <div className="wrap grid grid-cols-2 gap-x-6 gap-y-8 py-10 lg:grid-cols-[1.7fr_1fr_1fr_1fr] lg:gap-10 lg:py-14">
+        <div className="max-lg:col-span-2">
           <div className="flex items-center gap-3"><Image src="/brand/logo.png" alt="" width={72} height={72} /><p className="font-serif text-2xl leading-snug font-bold">{s.siteName}</p></div>
           <p className="mt-4 max-w-sm text-white/85">{s.tagline}</p>
           <address className="mt-5 space-y-2 not-italic">
@@ -70,7 +71,7 @@ export async function Footer() {
         </div>
         {col("المجلس", COUNCIL_PAGES.map((p) => ({ name: p.name, href: `/council/${p.slug}` })))}
         {col("المحتوى", [...(nav[1].children ?? []), ...(nav[2].children ?? [])])}
-        {col("مصادر", [{ name: "المكتبة", href: "/library" }, { name: "مجلة اللسان", href: "/magazine" }, { name: "المعجم", href: "/lexicon" }, { name: SECTIONS.media.name, href: SECTIONS.media.path }, { name: "الوسوم", href: "/tags" }, { name: "مواقع ذات صلة", href: "/links" }, { name: "اتصل بنا", href: "/contact" }, ...(terms ? [{ name: "شروط النشر", href: "/publishing-terms" }] : [])])}
+        {col("مصادر", [{ name: "المكتبة", href: "/library" }, { name: "مجلة اللسان", href: "/magazine" }, { name: "المعجم", href: "/lexicon" }, { name: SECTIONS.media.name, href: SECTIONS.media.path }, { name: "الوسوم", href: "/tags" }, { name: "مواقع ذات صلة", href: "/links" }, { name: "اتصل بنا", href: "/contact" }, ...(terms ? [{ name: "شروط النشر", href: "/publishing-terms" }] : [])], true)}
       </div>
       <div className="border-t border-white/20"><p className="wrap py-5 text-sm text-white/80">جميع الحقوق محفوظة © {s.siteName}</p></div>
     </footer>
