@@ -62,6 +62,6 @@ const mediaRows = Object.entries(files).filter(([, f]) => existsSync(`public/med
 }));
 await db.insert(t.media).values(mediaRows).onConflictDoNothing();
 
-const [c] = await db.execute<{ n: number; pub: number }>(sql`select count(*)::int n, count(*) filter (where status='published')::int pub from posts`);
+const { rows: [c] } = await db.execute<{ n: number; pub: number }>(sql`select count(*)::int n, count(*) filter (where status='published')::int pub from posts`);
 console.log({ added, updated, kept, total: c.n, published: c.pub, media: mediaRows.length });
 await closeDb();

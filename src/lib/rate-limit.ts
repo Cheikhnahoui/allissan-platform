@@ -10,7 +10,7 @@ export async function clientIp(): Promise<string> {
 
 /** يعيد true إذا كان الطلب مسموحاً. العدّ ذرّي في قاعدة البيانات */
 export async function allow(key: string, max: number, windowSeconds: number): Promise<boolean> {
-  const [row] = await db.execute<{ count: number }>(sql`
+  const { rows: [row] } = await db.execute<{ count: number }>(sql`
     insert into rate_limits (key, count, reset_at) values (${key}, 1, now() + make_interval(secs => ${windowSeconds}))
     on conflict (key) do update set
       count = case when rate_limits.reset_at < now() then 1 else rate_limits.count + 1 end,

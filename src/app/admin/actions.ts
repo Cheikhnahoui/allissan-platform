@@ -207,7 +207,7 @@ export async function deleteMedia(_: State, f: FormData): Promise<State> {
   await requireUser("editor");
   const [m] = await db.select().from(media).where(eq(media.id, id.parse(str(f, "id"))));
   if (!m) return {};
-  const [{ n }] = await db.execute<{ n: number }>(sql`select ((select count(*) from posts where cover_url = ${m.url} or audio_url = ${m.url} or document_url = ${m.url} or strpos(body, ${m.url}) > 0)
+  const { rows: [{ n }] } = await db.execute<{ n: number }>(sql`select ((select count(*) from posts where cover_url = ${m.url} or audio_url = ${m.url} or document_url = ${m.url} or strpos(body, ${m.url}) > 0)
     + (select count(*) from post_images where url = ${m.url}) + (select count(*) from pages where strpos(body, ${m.url}) > 0))::int as n`);
   if (n) return { error: "الملف مستعمل في مادة أو صفحة. أزله منها أولاً." };
   await db.delete(media).where(eq(media.id, m.id));
